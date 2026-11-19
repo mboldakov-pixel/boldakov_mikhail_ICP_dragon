@@ -30,12 +30,16 @@ GOLD        = (255, 215, 0)
 
 # player settings
 #these are optimal settigns
+
 PLAYER_ACC = 50
 PLAYER_FRIC = -0.1
+
 
 PLAYER_COLLISION_BUFFER = -5
 PLAYER_HIT_RECT = pg.Rect(0,0, TILESIZE+PLAYER_COLLISION_BUFFER, TILESIZE+PLAYER_COLLISION_BUFFER)
 
+#max ammo set in settings, in case it needs changing
+MAX_AMMO = 6
 #settings for Mobs
 MOB_SPEED = 300
 MOB_COLLISION_BUFFER = -5

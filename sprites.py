@@ -3,7 +3,7 @@ from pygame.sprite import Sprite
 from settings import *
 from utils import *
 from os import path
-
+from math import *
 from random import randint
 
 vec = pg.math.Vector2
@@ -69,6 +69,7 @@ class Player(Sprite):
         self.jumping = False
         self.moving = False
         self.coins = 0
+        self.ammo = MAX_AMMO
         print("player instance created")
         self.load_images()
     # gets player input
@@ -85,14 +86,29 @@ class Player(Sprite):
         #dont know of this code is necessary
         if self.vel.x != 0 and self.vel.y != 0:
             self.vel *= 0.7071
+        #Fires the pewpew only if player has ammo
         if keys[pg.K_f]:
-            self.pew()
+            if self.ammo > 0:
+                self.pew()
+                self.ammo -= 1
+        #"r" reloads ammo, still need to add cooldown
+        if keys[pg.K_r]:
+            self.ammo = MAX_AMMO
 
-    def jump(self):
-        pass
+
     def pew(self):
+        mpos = pg.mouse.get_pos()
+        print(mpos)
+        targetx = mpos[0]
+        targety = mpos[1]
+        dx = targetx - self.hit_rect.x
+        dy = targety - self.hit_rect.y
+        speed_x = 10 * cos(angle)
+        speed_y = 10 * sin(angle)
+        angle = atan2(dx, dy)
         PewPew(self.game, self.hit_rect.centerx, self.hit_rect.centery, TILESIZE/4, TILESIZE/4, 0, -10)
-
+    def jump(self):
+            pass
     def load_images(self):
         self.idle_frames = [self.spritesheet.get_image(0,0, TILESIZE,TILESIZE), self.spritesheet.get_image(32,0, TILESIZE,TILESIZE)]
     def animate(self):
