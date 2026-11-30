@@ -103,10 +103,11 @@ class Player(Sprite):
         targety = mpos[1]
         dx = targetx - self.hit_rect.x
         dy = targety - self.hit_rect.y
-        speed_x = 10 * cos(angle)
-        speed_y = 10 * sin(angle)
         angle = atan2(dx, dy)
-        PewPew(self.game, self.hit_rect.centerx, self.hit_rect.centery, TILESIZE/4, TILESIZE/4, 0, -10)
+        speed_x = 10 * sin(angle)
+        speed_y = 10 * cos(angle)
+        angle = atan2(dx, dy)
+        PewPew(self.game, self.hit_rect.centerx, self.hit_rect.centery, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
     def jump(self):
             pass
     def load_images(self):
@@ -185,11 +186,14 @@ class PewPew(Sprite):
         self.groups = game.all_sprites, game.all_pews
         Sprite.__init__(self, self.groups)
         self.game = game
-        self.image = pg.Surface((w,h))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "fireball.png"))
+        self.image = pg.Surface((w, h))
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()
-        self.radius = TILESIZE/4
-        pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
+        
+        # self.radius = TILESIZE/4
+        # pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
         self.rect.x = x
         self.rect.y = y
         self.speed_x = sx 
@@ -329,9 +333,11 @@ class Coin(Sprite):
         self.groups = game.all_sprites, game.all_coins
         Sprite.__init__(self, self.groups)
         self.game = game
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "egg.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         #creating a circle with golden color to resemble coin
-        pg.draw.circle(self.image,GOLD, (TILESIZE/2,TILESIZE/2), TILESIZE/2)
+        # pg.draw.circle(self.image,GOLD, (TILESIZE/2,TILESIZE/2), TILESIZE/2)
         self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()
        
