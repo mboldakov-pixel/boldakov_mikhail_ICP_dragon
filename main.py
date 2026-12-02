@@ -68,7 +68,7 @@ class Game:
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
         self.all_mobs = pg.sprite.Group()
-        self.all_coins = pg.sprite.Group()
+        self.all_eggs = pg.sprite.Group()
         self.all_particles = pg.sprite.Group()
         self.all_tiles = pg.sprite.Group()
         self.all_pews = pg.sprite.Group()
@@ -82,7 +82,7 @@ class Game:
                 if tile == 'M':
                     Mob(self, col, row)
                 if tile == 'C':
-                    Coin(self, col, row)
+                    Egg(self, col, row)
                 if tile == 'I':
                     f = FloorTile(self, col, row, CYAN)
                     f.variant = "ice"
@@ -128,7 +128,7 @@ class Game:
         self.screen.fill(BLUE)
         self.all_sprites.draw(self.screen)
         self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/4)
-        self.draw_text(f"Coins:{self.player.coins} ", 24, WHITE, WIDTH/2, HEIGHT/9)
+        self.draw_text(f"Eggs:{self.player.coins} ", 24, WHITE, WIDTH/2, HEIGHT/9)
         self.draw_text(f"High score:{self.highscore} ", 24, WHITE, WIDTH/2, HEIGHT/12)
         pg.display.flip()
 

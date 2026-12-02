@@ -164,7 +164,7 @@ class Player(Sprite):
         print(self.vel)
 
         self.rect.center = self.pos
-        hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
+        hits = pg.sprite.spritecollide(self, self.game.all_eggs, True)
         if hits:
             self.coins+= 1
             self.game.score += 1
@@ -308,8 +308,9 @@ class Wall(Sprite):
         self.groups = game.all_sprites, game.all_walls
         Sprite.__init__(self, self.groups)
         self.game = game
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "brick.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image.fill(GREEN)
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.rect = self.image.get_rect()
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
@@ -328,9 +329,10 @@ class FloorTile(Sprite):
         self.rect.center = self.pos
         self.variant = ""
 
-class Coin(Sprite):
+# Egg sprite that used to be coins
+class Egg(Sprite):
     def __init__(self, game, x, y):
-        self.groups = game.all_sprites, game.all_coins
+        self.groups = game.all_sprites, game.all_eggs
         Sprite.__init__(self, self.groups)
         self.game = game
         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "egg.png"))
