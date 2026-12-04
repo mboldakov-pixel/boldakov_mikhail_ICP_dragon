@@ -70,6 +70,11 @@ class Player(Sprite):
         self.moving = False
         self.coins = 0
         self.ammo = MAX_AMMO
+        # reload cooldown
+        self.reload = Cooldown()
+        self.reloading = False
+        #1 projectile at a time
+        self.f_pressed = False
         print("player instance created")
         self.load_images()
     # gets player input
@@ -87,13 +92,25 @@ class Player(Sprite):
         if self.vel.x != 0 and self.vel.y != 0:
             self.vel *= 0.7071
         #Fires the pewpew only if player has ammo
-        if keys[pg.K_f]:
-            if self.ammo > 0:
+        if keys[pg.K_f] and not self.f_pressed:
+            if self.ammo > 0 and not self.reloading:
                 self.pew()
                 self.ammo -= 1
-        #"r" reloads ammo, still need to add cooldown
+
+        self.f_pressed = keys[pg.K_f]
+
+        #"r" now only starts the cooldown
         if keys[pg.K_r]:
-            self.ammo = MAX_AMMO
+            if self.ammo < MAX_AMMO and not self.reloading:
+                self.reloading = True
+                self.reload.event_time = pg.time.get_ticks() / 1000
+
+        # actual reload process
+        if self.reloading:
+            self.reload.ticking()
+            if self.reload.delta >= RELOAD_TIME:
+                self.ammo = MAX_AMMO
+                self.reloading = False
 
 
     def pew(self):
@@ -203,6 +220,16 @@ class PewPew(Sprite):
     def update(self):
         self.rect.x += self.speed_x
         self.rect.y += self.speed_y
+
+        #kills fireball if collides with wall
+        #if pg.sprite.spritecollide(self, self.game.all_walls, False):
+            #self.kill()
+
+        #Fireballs kill enemies
+        if pg.sprite.spritecollide(self, self.game.all_mobs, True):
+            self.kill()
+
+        #kills fireball if it goes off screen
         if self.rect.y < 0 or self.rect.y > HEIGHT:
             self.kill()
         

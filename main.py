@@ -130,6 +130,11 @@ class Game:
         self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/4)
         self.draw_text(f"Eggs:{self.player.coins} ", 24, WHITE, WIDTH/2, HEIGHT/9)
         self.draw_text(f"High score:{self.highscore} ", 24, WHITE, WIDTH/2, HEIGHT/12)
+        #displaus ammo and reloading 
+        if self.player.reloading:
+            self.draw_text("Reloading...", 24, YELLOW, WIDTH/2, HEIGHT/6)
+        else:
+            self.draw_text(f"Ammo: {self.player.ammo}/{MAX_AMMO}", 24, WHITE, WIDTH/2, HEIGHT/6)
         pg.display.flip()
 
 if __name__ == "__main__":
