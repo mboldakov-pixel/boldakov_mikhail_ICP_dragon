@@ -76,6 +76,7 @@ class Player(Sprite):
         #1 projectile at a time
         self.f_pressed = False
         print("player instance created")
+        # health bar
         self.load_images()
     # gets player input
     def get_keys(self):
@@ -211,8 +212,8 @@ class PewPew(Sprite):
         
         # self.radius = TILESIZE/4
         # pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
-        self.rect.x = x
-        self.rect.y = y
+        self.rect.x = x-(TILESIZE/2)
+        self.rect.y = y-(TILESIZE/2)
         self.speed_x = sx 
         self.speed_y = sy 
         self.fired = False
