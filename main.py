@@ -142,7 +142,7 @@ class Game:
     def show_start_screen(self):
         # add music for start screen here...
         self.screen.fill(BLACK)
-        self.draw_text("Press a key to start!", 48, WHITE, WIDTH/2, HEIGHT/2)
+        self.draw_text("WASD to move f to shoot (cursor to aim), r to reload!", 48, WHITE, WIDTH/2, HEIGHT/2)
         pg.display.flip()
         self.wait_for_key()
 
