@@ -254,7 +254,8 @@ class Mob(Sprite):
         self.pos = vec(x,y) * TILESIZE
         # self.x = x * TILESIZE
         # self.y = y * TILESIZE
-        self.hit_rect = MOB_HIT_RECT
+        # the tile the dragon is walking to
+        self.target = vec(x,y) * TILESIZE
         # animation stuff
         # start with current frames and last update at zero so we can cycle through animations
         self.current_frame = 0
@@ -286,22 +287,63 @@ class Mob(Sprite):
                     self.rect = self.image.get_rect()
                     self.rect.bottom = bottom
 
-    def follow(self, obj):
-        # make the player follow the given object
-        direction = vec(obj.rect.centerx - self.rect.centerx, obj.rect.centery - self.rect.centery)
-        if direction.length() > 0:
-            direction = direction.normalize()
-        self.vel = direction
+    #Old following movement that gets replaced by pathing guided by Claude
+    # prompt used: "Walk me through making path finding for my 
+    # py game so that my enemy spirtes follow my character" 
+    def choose_tile(self):
+        player = self.game.player
+        dragon_tile = (round(self.pos.x / TILESIZE), round(self.pos.y / TILESIZE))
+        player_tile = (round(player.pos.x / TILESIZE), round(player.pos.y / TILESIZE))
+
+        # tiles in need of checking
+        to_check = [dragon_tile]
+        # store og tile
+        came_from = {dragon_tile: dragon_tile}
+
+        # spread out one tile at a time
+        while len(to_check) > 0 and player_tile not in came_from:
+            tile = to_check.pop(0)
+            col, row = tile
+            # all neighboring tiles up, down, left, right
+            neighbors = [(col + 1, row), (col - 1, row), (col, row + 1), (col, row - 1)]
+            for neighbor in neighbors:
+                letter = self.game.map.data[neighbor[1]][neighbor[0]]
+                # skip walls and tiles we already found
+                if letter != '1' and neighbor not in came_from:
+                    came_from[neighbor] = tile
+                    to_check.append(neighbor)
+
+        # go backwards from the player to find the dragon's first step
+        if player_tile in came_from:
+            step = player_tile
+            while came_from[step] != dragon_tile:
+                step = came_from[step]
+            self.target = vec(step) * TILESIZE
 
     def update(self):
         self.animate()
-        self.follow(self.game.player)
-        self.pos += self.vel * self.speed * self.game.dt
-        self.hit_rect.centerx = self.pos.x
-        collide_with_walls(self, self.game.all_walls, 'x')
-        self.hit_rect.centery = self.pos.y
-        collide_with_walls(self, self.game.all_walls, 'y')
+        # when the dragon reaches its tile, pick a new one
+        if self.pos == self.target:
+            self.choose_tile()
+        # take a small step toward the tile
+        self.pos = self.pos.move_towards(self.target, self.speed/1.5 * self.game.dt)
         self.rect.center = self.pos
+
+    #     # make the player follow the given object
+    #     direction = vec(obj.rect.centerx - self.rect.centerx, obj.rect.centery - self.rect.centery)
+    #     if direction.length() > 0:
+    #         direction = direction.normalize()
+    #     self.vel = direction
+
+    # def update(self):
+    #     self.animate()
+    #     self.follow(self.game.player)
+    #     self.pos += self.vel * self.speed * self.game.dt
+    #     self.hit_rect.centerx = self.pos.x
+    #     collide_with_walls(self, self.game.all_walls, 'x')
+    #     self.hit_rect.centery = self.pos.y
+    #     collide_with_walls(self, self.game.all_walls, 'y')
+    #     self.rect.center = self.pos
 
 class Particle(Sprite):
     def __init__(self, game, x, y,color):

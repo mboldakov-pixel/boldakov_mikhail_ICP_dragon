@@ -108,10 +108,19 @@ class Game:
                         f.write(str(self.score))
                 if self.playing:
                     self.playing = False
-                self.running = False
+                self.quit()
     # this block of code handles processing of changes based on input
     def update(self):
         self.all_sprites.update()
+         # lose if a dragon touches the player
+        hits = pg.sprite.spritecollide(self.player, self.all_mobs, False)
+        if hits:
+            self.playing = False
+
+        # win if there are no eggs left
+        if len(self.all_eggs) == 0:
+            self.won = True
+            self.playing = False
 
     #method to draw texts 
     def draw_text(self, text, size, color, x, y):
@@ -143,10 +152,12 @@ class Game:
         # add music for start screen here...
         self.screen.fill(BLACK)
         self.draw_text("WASD to move f to shoot (cursor to aim), r to reload!", 48, WHITE, WIDTH/2, HEIGHT/2)
+        self.draw_text("Press SPACE to start", 40, WHITE, WIDTH/2, 550)
         pg.display.flip()
         self.wait_for_key()
 
     def show_go_screen(self):
+        #shows highscore at the end
         self.screen.fill(BLACK)
         self.draw_text("GAME OVER", 100, RED, WIDTH / 2, HEIGHT / 2)
         self.draw_text("Press a key to start", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
@@ -154,7 +165,6 @@ class Game:
         self.wait_for_key()
 
     def wait_for_key(self):
-        pg.event.wait()
         waiting = True
         while waiting:
             self.clock.tick(FPS)
@@ -162,12 +172,12 @@ class Game:
                 if event.type == pg.QUIT:
                     waiting = False
                     self.quit()
-                if event.type == pg.KEYUP:
+                if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                     waiting = False
     
     def quit(self):
         pg.quit()
-        # sys.exit()
+        sys.exit()
 
 
 if __name__ == "__main__":
