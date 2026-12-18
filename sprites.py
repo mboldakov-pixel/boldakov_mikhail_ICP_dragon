@@ -116,11 +116,11 @@ class Player(Sprite):
 
     def pew(self):
         mpos = pg.mouse.get_pos()
-        print(mpos)
+        #print(mpos)
         targetx = mpos[0]
         targety = mpos[1]
-        dx = targetx - self.hit_rect.x
-        dy = targety - self.hit_rect.y
+        dx = targetx - self.hit_rect.centerx
+        dy = targety - self.hit_rect.centery
         angle = atan2(dx, dy)
         speed_x = 10 * sin(angle)
         speed_y = 10 * cos(angle)
@@ -180,9 +180,10 @@ class Player(Sprite):
                 self.cofric = -.001
             else:
                 self.cofric = -.01
-        # else:
-        #     self.acc = vec(0,0)
-        print(self.vel)
+        else:
+            self.cofric = PLAYER_FRIC
+        #print(self.vel)
+
 
         self.rect.center = self.pos
         hits = pg.sprite.spritecollide(self, self.game.all_eggs, True)
@@ -194,7 +195,7 @@ class Player(Sprite):
                 #print(f"I have {self.coins} coins")
                 Particle(self.game, hits[0].rect.x, hits[0].rect.y, GREEN)
                 hits[0].kill()
-                print(str(len(self.game.all_particles)))
+                #print(str(len(self.game.all_particles)))
 
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
