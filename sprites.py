@@ -130,6 +130,9 @@ class Player(Sprite):
             pass
     def load_images(self):
         self.idle_frames = [self.spritesheet.get_image(0,0, TILESIZE,TILESIZE), self.spritesheet.get_image(32,0, TILESIZE,TILESIZE)]
+        #removes black bg
+        for frame in self.idle_frames:
+            frame.set_colorkey(BLACK)
     def animate(self):
         now = pg.time.get_ticks()
         if not self.jumping and not self.moving:
@@ -223,15 +226,17 @@ class PewPew(Sprite):
         self.rect.y += self.speed_y
 
         #kills fireball if collides with wall
-        #if pg.sprite.spritecollide(self, self.game.all_walls, False):
-            #self.kill()
+        for wall in self.game.all_walls:
+            if wall.rect.collidepoint(self.rect.center):
+                self.kill()
+        
 
         #Fireballs kill enemies
         if pg.sprite.spritecollide(self, self.game.all_mobs, True):
             self.kill()
 
         #kills fireball if it goes off screen
-        if self.rect.y < 0 or self.rect.y > HEIGHT:
+        if self.rect.y < 0 or self.rect.y > HEIGHT or self.rect.x > WIDTH:
             self.kill()
         
 class Mob(Sprite):
@@ -267,6 +272,9 @@ class Mob(Sprite):
         self.load_images()
     def load_images(self):
             self.idle_frames = [self.spritesheet.get_image(64,0, TILESIZE,TILESIZE), self.spritesheet.get_image(96,0, TILESIZE,TILESIZE)]
+            #black bg turns see through for dragns
+            for frame in self.idle_frames:
+                frame.set_colorkey(BLACK)
     def animate(self):
             now = pg.time.get_ticks()
             if not self.jumping and not self.moving:
@@ -359,16 +367,16 @@ class Particle(Sprite):
         self.speed = 2
         self.countdown = Cooldown()
         self.countdown.event_time = floor(pg.time.get_ticks()/1000)
-        print("I created a particle")
-        print(self.rect.x)
-        print(self.rect.y)
+        # print("I created a particle")
+        # print(self.rect.x)
+        # print(self.rect.y)
 
     def update(self):
         self.countdown.ticking()
         self.pos += self.vel * self.speed * self.game.dt
         if self.countdown.delta > 1:
             self.kill()
-            print(str(len(self.game.all_particles)))
+            #print(str(len(self.game.all_particles)))
         self.rect.x = self.pos.x
         self.rect.y = self.pos.y
         
