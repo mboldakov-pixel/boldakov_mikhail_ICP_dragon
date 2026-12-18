@@ -237,7 +237,7 @@ class PewPew(Sprite):
             self.kill()
 
         #kills fireball if it goes off screen
-        if self.rect.y < 0 or self.rect.y > HEIGHT or self.rect.x > WIDTH:
+        if self.rect.y < 0 or self.rect.y > HEIGHT or self.rect.x < 0 or self.rect.x > WIDTH:
             self.kill()
         
 class Mob(Sprite):

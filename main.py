@@ -171,7 +171,7 @@ class Game:
         self.screen.fill(BLACK)
         #different titels for win/loss
         if self.won:
-            self.draw("YOU WIN!", 100, GOLD, WIDTH/2, 150)
+            self.draw_text("YOU WIN!", 100, GOLD, WIDTH/2, 150)
         else:
             self.draw_text("GAME OVER", 100, RED, WIDTH/2, 150)
         self.draw_text(f"Eggs: {self.score}", 40, WHITE, WIDTH/2, 350)
