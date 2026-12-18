@@ -10,9 +10,9 @@ Output - Draw new frames pixels, sound, haptics (senses)
 (Store)
 
 GOALS: Collect All Eggs
-RULES: time limit, die after touching enemies
-FEEDBACK: Damage taken from dragons,maybe if there are enough dragons touching the character you have to restart.
-FREEDOM: Can't go into walls, shoot fire 
+RULES: touching a red dragon ends the game, 6 fireballs before reload, fireballs stop at walls
+FEEDBACK: egg counter, ammo counter, sound and particles when you get an egg, win/game over screen
+FREEDOM: Move with WASD, run from the dragons or shoot them, slide on ice
 '''
 
 import pygame as pg
@@ -63,6 +63,10 @@ class Game:
 
     def new(self):
         self.load_data('level1.txt')
+        #resets the score and win
+        self.score = 0
+        self.won = False
+
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
         self.all_mobs = pg.sprite.Group()
@@ -136,7 +140,7 @@ class Game:
     def draw(self):
         self.screen.fill(BLUE)
         self.all_sprites.draw(self.screen)
-        self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/4)
+        # self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/4)
         self.draw_text(f"Eggs:{self.player.coins} ", 24, WHITE, WIDTH/2, HEIGHT/9)
         self.draw_text(f"High score:{self.highscore} ", 24, WHITE, WIDTH/2, HEIGHT/12)
         #displaus ammo and reloading 
@@ -151,16 +155,28 @@ class Game:
     def show_start_screen(self):
         # add music for start screen here...
         self.screen.fill(BLACK)
+        self.draw_text("Collect all the eggs! Don't let the red dragons touch you.", 44, GREEN, WIDTH/2, HEIGHT/3)
         self.draw_text("WASD to move f to shoot (cursor to aim), r to reload!", 48, WHITE, WIDTH/2, HEIGHT/2)
         self.draw_text("Press SPACE to start", 40, WHITE, WIDTH/2, 550)
         pg.display.flip()
         self.wait_for_key()
 
     def show_go_screen(self):
-        #shows highscore at the end
+        #saves the score if it beats pr
+        if self.score > self.highscore:
+            self.highscore = self.score
+            with open(self.game_save_file, 'w') as f:
+                f.write(str(self.highscore))
+
         self.screen.fill(BLACK)
-        self.draw_text("GAME OVER", 100, RED, WIDTH / 2, HEIGHT / 2)
-        self.draw_text("Press a key to start", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
+        #different titels for win/loss
+        if self.won:
+            self.draw("YOU WIN!", 100, GOLD, WIDTH/2, 150)
+        else:
+            self.draw_text("GAME OVER", 100, RED, WIDTH/2, 150)
+        self.draw_text(f"Eggs: {self.score}", 40, WHITE, WIDTH/2, 350)
+        self.draw_text(f"High score: {self.highscore}", 40, WHITE, WIDTH/2, 400)
+        self.draw_text("Press SPACE to play again", 48, YELLOW, WIDTH/2, 550)
         pg.display.flip()
         self.wait_for_key()
 
